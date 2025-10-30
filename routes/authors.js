@@ -25,17 +25,30 @@ module.exports = (db) => {
     });
   });
 
-  router.get('/:id',
-    param('id').isInt({ gt: 0 }),
-    validate,
-    (req, res, next) => {
-      db.get(`SELECT * FROM authors WHERE id=?`, [parseInt(req.params.id,10)], (err, row) => {
-        if (err) return next(err);
-        if (!row) return res.status(404).json({ message: 'Author not found' });
-        res.json(row);
-      });
-    }
-  );
+router.get('/:id',
+  param('id').isInt({ gt: 0 }),
+  validate,
+  (req, res, next) => {
+    const id = parseInt(req.params.id, 10);
+    db.get(`SELECT * FROM authors WHERE id=?`, [id], (err, author) => {
+      if (err) return next(err);
+      if (!author) return res.status(404).json({ message: 'Author not found' });
+
+      db.all(
+        `SELECT id, title, author_id, publication_date, isbn
+         FROM books
+         WHERE author_id = ?
+         ORDER BY id DESC`,
+        [id],
+        (e, books) => {
+          if (e) return next(e);
+          res.json({ ...author, books });
+        }
+      );
+    });
+  }
+);
+
 
   router.put('/:id',
     param('id').isInt({ gt: 0 }),

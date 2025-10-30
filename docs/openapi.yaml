@@ -3,6 +3,7 @@ info:
   title: Bookstore API
   version: 1.0.0
   description: Simple REST API for books, authors, and users.
+  Authentication: None required (local assignment project).
 servers:
   - url: http://localhost:3000/api
 paths:
